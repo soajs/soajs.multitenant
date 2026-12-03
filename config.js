@@ -1450,9 +1450,6 @@ module.exports = {
 							"loginMode": {
 								"type": "string",
 								"enum": ["urac", "oauth"]
-							},
-							"pin": {
-								"type": "object"
 							}
 						},
 						"required": ["secret", "disabled", "type", "loginMode"]
@@ -1868,9 +1865,6 @@ module.exports = {
 							"loginMode": {
 								"type": "string",
 								"enum": ["urac", "oauth"]
-							},
-							"pin": {
-								"type": "object"
 							}
 						},
 						"required": ["loginMode", "type", "disabled", "secret"]
@@ -3065,12 +3059,6 @@ module.exports = {
 						"enum": ["urac", "miniurac", "off"]
 					}
 				},
-				"pin": {
-					"source": ['body.pin'],
-					"validation": {
-						"type": "object"
-					}
-				},
 				"secret": {
 					"source": ['body.secret'],
 					"required": true,
@@ -3251,12 +3239,6 @@ module.exports = {
 					"validation": {
 						"type": "string",
 						"enum": ["urac", "miniurac", "oauth", "off"]
-					}
-				},
-				"pin": {
-					"source": ['body.pin'],
-					"validation": {
-						"type": "object"
 					}
 				},
 				"secret": {
@@ -3447,12 +3429,6 @@ module.exports = {
 					"validation": {
 						"type": "string",
 						"enum": ["urac", "miniurac", "off"]
-					}
-				},
-				"pin": {
-					"source": ['body.pin'],
-					"validation": {
-						"type": "object"
 					}
 				},
 				"secret": {

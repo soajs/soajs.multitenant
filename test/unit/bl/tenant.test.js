@@ -10787,5 +10787,110 @@ describe("Unit test for: BL - tenant", () => {
 		});
 		
 	});
+
+	describe("Testing pin settings are not stored", () => {
+		let added = null;
+		let updated = null;
+		let soajsClient = {
+			config: {"errors": {}},
+			tenant: {type: "product", id: "mainID", dbConfig: {}},
+			log: {error: () => {}}
+		};
+		
+		function Tenant() {
+		}
+		
+		Tenant.prototype.countTenants = (data, cb) => cb(null, 0);
+		Tenant.prototype.getTenant = (data, cb) => cb(null, {
+			_id: "mainID",
+			code: "MAIN",
+			oauth: {
+				secret: "main secret",
+				disabled: 0,
+				type: 2,
+				loginMode: "urac",
+				pin: {DSBRD: {enabled: true}}
+			}
+		});
+		Tenant.prototype.closeConnection = () => {
+		};
+		Tenant.prototype.generateId = () => "idgenerated";
+		Tenant.prototype.addTenant = (data, cb) => {
+			added = data;
+			return cb(null, data);
+		};
+		Tenant.prototype.updateTenant = (data, cb) => {
+			updated = data;
+			return cb(null, 1);
+		};
+		
+		beforeEach(() => {
+			added = null;
+			updated = null;
+			BL.modelObj = new Tenant();
+			BL.localConfig = {
+				"tenant": {"generatedCodeLength": 5, "character": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"},
+				"errors": {}
+			};
+		});
+		afterEach(() => {
+			BL.modelObj = null;
+		});
+		
+		it("add tenant - an oauth pin in the input is not stored", (done) => {
+			let inputMask = {
+				"name": "tenant pin",
+				"code": "TPIN",
+				"type": "product",
+				"oauth": {
+					"secret": "a secret",
+					"disabled": 0,
+					"type": 2,
+					"loginMode": "urac",
+					"pin": {DSBRD: {enabled: true}}
+				}
+			};
+			BL.add(soajsClient, inputMask, {}, (err) => {
+				assert.ifError(err);
+				assert.strictEqual(added.oauth.secret, "a secret");
+				assert.strictEqual(added.oauth.loginMode, "urac");
+				assert.strictEqual(added.oauth.pin, undefined);
+				done();
+			});
+		});
+		
+		it("add sub tenant - the main tenant oauth is inherited without its pin", (done) => {
+			let inputMask = {
+				"name": "sub tenant pin",
+				"code": "SPIN",
+				"type": "client",
+				"mainTenant": "mainID"
+			};
+			BL.add(soajsClient, inputMask, {}, (err) => {
+				assert.ifError(err);
+				assert.strictEqual(added.oauth.secret, "main secret");
+				assert.strictEqual(added.oauth.pin, undefined);
+				done();
+			});
+		});
+		
+		it("update oauth - a pin in the input is not stored", (done) => {
+			BL.modelObj.getTenant = (data, cb) => cb(null, {_id: "tenantID", code: "TEN"});
+			let inputMask = {
+				id: "tenantID",
+				type: 2,
+				oauthType: "urac",
+				secret: "a secret",
+				pin: {DSBRD: {enabled: true}}
+			};
+			BL.updateOauth(soajsClient, inputMask, (err, result) => {
+				assert.ifError(err);
+				assert.strictEqual(result, 1);
+				assert.strictEqual(updated.oauth.loginMode, "urac");
+				assert.strictEqual(updated.oauth.pin, undefined);
+				done();
+			});
+		});
+	});
 	
 });
