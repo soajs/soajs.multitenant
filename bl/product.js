@@ -9,7 +9,7 @@
 'use strict';
 
 const core = require('soajs').core;
-const request = require('request');
+const request = require("../lib/request.js");
 const async = require('async');
 const validator = new core.validator.Validator();
 const soajsLib = require("soajs.core.libs");

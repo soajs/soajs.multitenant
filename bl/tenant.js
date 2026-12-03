@@ -9,7 +9,7 @@
 'use strict';
 const uuid = require("uuid");
 const async = require('async');
-const request = require("request");
+const request = require("../lib/request.js");
 
 function computeErrorMessageFromService(body) {
 	if (body && !body.result) {
@@ -515,6 +515,8 @@ let bl = {
 		}
 		if (inputmaskData.oauth) {
 			record.oauth = inputmaskData.oauth;
+			// a pin setting is no longer used, it is not stored
+			delete record.oauth.pin;
 			if (!record.oauth.secret || record.oauth.secret === "") {
 				record.oauth.secret = uuid.v4();
 			}
@@ -587,6 +589,8 @@ let bl = {
 					//inherit form main tenant if oauth was not provided
 					if (!inputmaskData.oauth && mainTenant.oauth) {
 						record.oauth = mainTenant.oauth;
+						// a pin setting the main tenant may still hold is not copied
+						delete record.oauth.pin;
 					}
 					return callback(null);
 				});
@@ -1741,19 +1745,6 @@ let bl = {
 			}
 			if (inputmaskData.oauthType === "urac") {
 				record.oauth.loginMode = "urac";
-				if (inputmaskData.pin && typeof inputmaskData.pin === 'object' && Object.keys(inputmaskData.pin).length > 0) {
-					let pin = {};
-					for (let prod in inputmaskData.pin) {
-						if (prod && inputmaskData.pin.hasOwnProperty(prod) &&
-							inputmaskData.pin[prod] && inputmaskData.pin[prod].hasOwnProperty('enabled') &&
-							typeof inputmaskData.pin[prod].enabled === 'boolean') {
-							pin[prod] = {
-								"enabled": inputmaskData.pin[prod].enabled
-							};
-						}
-					}
-					record.oauth.pin = pin;
-				}
 			}
 			
 			if (inputmaskData.oauthType === "miniurac" || inputmaskData.oauthType === "oauth") {
