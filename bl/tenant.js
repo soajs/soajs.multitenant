@@ -9,7 +9,7 @@
 'use strict';
 const uuid = require("uuid");
 const async = require('async');
-const request = require("request");
+const request = require("../lib/request.js");
 
 function computeErrorMessageFromService(body) {
 	if (body && !body.result) {
